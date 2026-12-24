@@ -163,6 +163,14 @@ function Restore-CodexProxy {
     Write-Host '已恢复原文件。请依次重启 Clash 和 Codex。'
 }
 try {
+    if (Test-Path -LiteralPath (Join-Path $store 'auto-v2.json') -PathType Leaf) {
+        if ($Action -eq 'Install') { throw '已经使用自动部署，不能重复手动安装。' }
+        if ($Action -eq 'Restore') {
+            Confirm-KitAction '将恢复自动部署前的配置并重新加载 Clash。请确保 Clash 正在运行。'
+        }
+        & (Join-Path (Split-Path -Parent $PSScriptRoot) 'Auto.ps1') $Action.ToLowerInvariant()
+        exit $LASTEXITCODE
+    }
     if ($Action -eq 'Check') { Test-KitConnection; exit 0 }
     if (Get-Process -Name 'clash-verge','codex','ChatGPT' -ErrorAction SilentlyContinue) { throw '请保存工作，完全退出 Codex 和 Clash Verge（包括托盘），再运行此工具。' }
     if ($Action -eq 'Install') { Install-CodexProxy } else { Restore-CodexProxy }
